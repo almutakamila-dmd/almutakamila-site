@@ -48,6 +48,7 @@ function deployInfo(context, host) {
    Every write is a commit, so the panel's history is visible and reversible.
    Enabled only when GITHUB_STORE_TOKEN is set; otherwise Blobs is used as before.
 --------------------------------------------------------------------------- */
+/* storage backend: repo, branch and token come from GITHUB_STORE_REPO, GITHUB_STORE_BRANCH and GITHUB_STORE_TOKEN (env only). */
 const GH_TOKEN = process.env.GITHUB_STORE_TOKEN || "";
 const GH_REPO = process.env.GITHUB_STORE_REPO || "almutakamila-dmd/almutakamila-site";
 const GH_API = process.env.GITHUB_API_BASE || "https://api.github.com";
