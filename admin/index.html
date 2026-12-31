@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>لوحة تحكم الموقع - تصاميم المتكاملة</title>
+<style>
+:root{--gold:#d9b96a;--bg:#0d0b09;--card:#171310;--line:rgba(217,185,106,.22);--ink:#f3ead6;--muted:#cfc4ad}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;font-size:16px;line-height:1.7;padding-bottom:96px}
+.wrap{max-width:760px;margin:0 auto;padding:18px 14px}
+h1{font-size:22px;margin:6px 0 2px;font-weight:700}
+.sub{color:var(--muted);font-size:14px;margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
+label{display:block;font-size:14px;color:var(--muted);margin:12px 0 6px}
+input,textarea,select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(217,185,106,.3);background:#0f0d0a;color:var(--ink);font-family:inherit;font-size:16px}
+textarea{min-height:86px;resize:vertical}
+button{font-family:inherit;font-size:16px;border-radius:12px;border:1px solid var(--gold);background:var(--gold);color:#171310;font-weight:700;padding:12px 18px;cursor:pointer}
+button.ghost{background:transparent;color:var(--gold)}
+button.mini{padding:7px 12px;font-size:14px;border-radius:10px}
+button.danger{border-color:#a4553f;color:#e2a08b;background:transparent}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;-webkit-overflow-scrolling:touch}
+.tabs button{background:transparent;color:var(--muted);border:1px solid var(--line);white-space:nowrap;font-weight:500;padding:9px 14px}
+.tabs button.on{background:rgba(217,185,106,.14);color:var(--gold);border-color:var(--gold);font-weight:700}
+.bar{position:fixed;inset-inline:0;bottom:0;background:#12100d;border-top:1px solid var(--line);padding:12px 14px;display:flex;gap:10px;align-items:center;z-index:9}
+.bar .grow{flex:1;font-size:13px;color:var(--muted)}
+.row{display:flex;gap:8px;align-items:flex-start}
+.row .f{flex:1}
+.hide{display:none!important}
+.msg{margin-top:10px;font-size:14px;color:var(--gold)}
+.err{color:#e2a08b}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:#0f0d0a}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.thumb{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.thumb img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+.thumb button{position:absolute;top:6px;inset-inline-end:6px;padding:4px 8px;font-size:12px;border-radius:8px;background:rgba(0,0,0,.6);color:#fff;border:none}
+.hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>لوحة تحكم الموقع</h1>
+  <p class="sub">تصاميم المتكاملة للديكور — تعديل مباشر بدون إعادة نشر</p>
+
+  <div id="login" class="hide">
+    <div class="card">
+      <label for="p1">رمز الدخول</label>
+      <input id="p1" type="password" inputmode="text" autocomplete="current-password" placeholder="أدخل رمز الدخول">
+      <div class="row" style="margin-top:14px">
+        <button id="loginBtn" class="f">دخول</button>
+      </div>
+      <p class="hint">إذا نسيت الرمز، اضغط <a href="#" id="forgot" style="color:var(--gold)">استعادة الدخول</a> واستخدم رمز الاستعادة الذي وصلك.</p>
+      <div id="loginMsg" class="msg err"></div>
+    </div>
+    <div id="resetBox" class="card hide">
+      <label>رمز الاستعادة</label>
+      <input id="rcode" type="text" autocomplete="off" placeholder="rec-...">
+      <label>رمز الدخول الجديد</label>
+      <input id="rpass" type="password" autocomplete="new-password">
+      <label>تأكيد الرمز الجديد</label>
+      <input id="rpass2" type="password" autocomplete="new-password">
+      <div class="row" style="margin-top:14px"><button id="resetBtn" class="f">تعيين رمز جديد</button></div>
+      <div id="resetMsg" class="msg err"></div>
+    </div>
+  </div>
+
+  <div id="setup" class="hide">
+    <div class="card">
+      <p class="hint" style="font-size:15px;color:var(--ink)">اختر رمز الدخول الخاص بك. لن يراه أحد غيرك، ويُحفظ مشفّراً فقط.</p>
+      <label>رمز الدخول (6 أحرف أو أكثر)</label>
+      <input id="s1" type="password" autocomplete="new-password">
+      <label>تأكيد الرمز</label>
+      <input id="s2" type="password" autocomplete="new-password">
+      <div class="row" style="margin-top:14px"><button id="setupBtn" class="f">حفظ الرمز وفتح اللوحة</button></div>
+      <div id="setupMsg" class="msg err"></div>
+    </div>
+  </div>
+
+  <div id="codes" class="hide">
+    <div class="card">
+      <p style="font-size:17px;margin:0 0 8px">احفظ رموز الاستعادة الآن — تُعرض مرة واحدة فقط</p>
+      <p class="hint" style="margin:0 0 14px">صوّر هذه الشاشة أو انسخها واحفظها في مكان آمن. كل رمز يُستخدم مرة واحدة فقط إذا نسيت رمز الدخول.</p>
+      <div id="codeList" style="direction:ltr;text-align:center;font-size:17px;line-height:2.1;color:#d9b96a;font-weight:700"></div>
+      <button id="codesDone" style="margin-top:18px;width:100%">حفظتها — افتح اللوحة</button>
+    </div>
+  </div>
+
+  <div id="app" class="hide">
+    <div class="tabs" id="tabs">
+      <button data-tab="text" class="on">النصوص</button>
+      <button data-tab="contact">الأرقام والعنوان</button>
+      <button data-tab="services">الخدمات</button>
+      <button data-tab="reviews">آراء العملاء</button>
+      <button data-tab="photos">الصور</button>
+    </div>
+
+    <div class="pane" id="pane-text">
+      <div class="card">
+        <label>عنوان الصفحة</label><input id="f-title">
+        <label>السطر التعريفي</label><input id="f-tagline">
+        <label>الوصف في الأعلى</label><textarea id="f-heroLead"></textarea>
+        <label>مقدمة الخدمات</label><textarea id="f-servicesLead"></textarea>
+        <label>مقدمة آراء العملاء</label><textarea id="f-reviewsLead"></textarea>
+        <label>ملاحظة أسفل الصفحة</label><input id="f-footerNote">
+      </div>
+    </div>
+
+    <div class="pane hide" id="pane-contact">
+      <div class="card">
+        <label>العنوان</label><input id="f-address">
+        <label>ساعات العمل</label>
+        <div id="hoursList"></div>
+        <button class="ghost mini" id="addHour">+ إضافة يوم</button>
+        <label>رقم الواتساب (بأرقام إنجليزية فقط، مثل 966598066698)</label><input id="f-whatsapp" inputmode="numeric">
+        <label>رقم الجوال كما يظهر</label><input id="f-mobileDisplay">
+        <label>الهاتف الثابت كما يظهر</label><input id="f-landline">
+      </div>
+    </div>
+
+    <div class="pane hide" id="pane-services">
+      <div class="card">
+        <label>الخدمات (سطر لكل خدمة)</label>
+        <div id="svcList"></div>
+        <button class="ghost mini" id="addSvc">+ إضافة خدمة</button>
+      </div>
+    </div>
+
+    <div class="pane hide" id="pane-reviews">
+      <div class="card">
+        <label>التقييم (مثل 4.7)</label><input id="f-rating" inputmode="decimal">
+        <label>عدد التقييمات</label><input id="f-count" inputmode="numeric">
+      </div>
+      <div class="card">
+        <label>آراء العملاء</label>
+        <div id="revList"></div>
+        <button class="ghost mini" id="addRev">+ إضافة رأي</button>
+      </div>
+    </div>
+
+    <div class="pane hide" id="pane-photos">
+      <div class="card">
+        <label>أضف صوراً من جوالك</label>
+        <input id="file" type="file" accept="image/*" multiple class="hide">
+        <button id="pickBtn" class="ghost" style="width:100%">+ إضافة صور من الجوال</button>
+        <p class="hint" id="pickInfo">تظهر الصور في قسم «أحدث الصور» على الموقع. الحد 6 ميجابايت للصورة.</p>
+        <div class="thumbs" id="thumbs"></div>
+        <div id="upMsg" class="msg"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="bar hide" id="bar">
+  <button id="saveBtn">حفظ</button>
+  <button id="undoBtn" class="ghost">تراجع</button>
+  <span class="grow" id="status"></span>
+  <button id="outBtn" class="ghost mini">خروج</button>
+</div>
+
+<script>
+(function(){
+  var D=null, S={content:null, version:0, versions:[]};
+  function $(id){return document.getElementById(id);}
+  function show(id,on){$(id).classList.toggle('hide',!on);}
+  function api(path,opts){
+    opts=opts||{}; opts.headers=Object.assign({'content-type':'application/json'},opts.headers||{});
+    if(opts.body&&typeof opts.body!=='string')opts.body=JSON.stringify(opts.body);
+    opts.credentials='same-origin';
+    return fetch('/api/'+path,opts).then(function(r){return r.json().catch(function(){return {};}).then(function(j){j.__status=r.status;return j;});});
+  }
+  function base(){ // merge defaults + saved
+    var c={ar:{},reviews:[],services:[],photos:[],phones:{},rating:'',reviewCount:0};
+    if(D){
+      Object.keys(D.ar||{}).forEach(function(k){c.ar[k]=D.ar[k];});
+      c.reviews=(D.reviews||[]).slice(); c.services=(D.services||[]).slice();
+      c.phones=Object.assign({},D.phones); c.rating=D.ar.rating||''; c.reviewCount=D.reviewCount||0;
+      c.hours=(D.hours||[]).map(function(h){return [h[0],h[1]];});
+    }
+    var s=S.content||{};
+    if(s.ar)Object.keys(s.ar).forEach(function(k){c.ar[k]=s.ar[k];});
+    if(s.reviews)c.reviews=s.reviews.slice();
+    if(s.services)c.services=s.services.slice();
+    if(s.photos)c.photos=s.photos.slice();
+    if(s.phones)c.phones=Object.assign(c.phones,s.phones);
+    if(s.ar&&Array.isArray(s.ar.hours))c.hours=s.ar.hours.map(function(h){return [h[0],h[1]];});
+    if(s.rating)c.rating=s.rating;
+    if(s.reviewCount)c.reviewCount=s.reviewCount;
+    return c;
+  }
+  var C=null;
+  function render(){
+    C=base();
+    $('f-title').value=C.ar.title||''; $('f-tagline').value=C.ar.tagline||''; $('f-heroLead').value=C.ar.heroLead||'';
+    $('f-servicesLead').value=C.ar.servicesLead||''; $('f-reviewsLead').value=C.ar.reviewsLead||''; $('f-footerNote').value=C.ar.footerNote||'';
+    $('f-address').value=C.ar.address||'';
+    var hl=$('hoursList'); hl.innerHTML='';
+    (C.hours||[]).forEach(function(h,i){
+      var d=document.createElement('div'); d.className='item';
+      d.innerHTML='<div class="row"><div class="f"><input dir="auto" value="'+esc(h[0])+'" placeholder="اليوم"></div><button class="danger mini" data-del="hour" data-i="'+i+'">حذف</button></div><input dir="auto" style="margin-top:8px" value="'+esc(h[1])+'" placeholder="9:00 ص – 11:00 م">';
+      hl.appendChild(d);
+    });
+    $('f-whatsapp').value=C.phones.whatsapp||''; $('f-mobileDisplay').value=C.phones.mobileDisplay||''; $('f-landline').value=C.phones.landline||'';
+    $('f-rating').value=C.rating||''; $('f-count').value=C.reviewCount||'';
+    var sl=$('svcList'); sl.innerHTML='';
+    C.services.forEach(function(s,i){
+      var d=document.createElement('div'); d.className='item';
+      d.innerHTML='<div class="row"><div class="f"><input value="'+esc(s)+'"></div><button class="danger mini" data-del="svc" data-i="'+i+'">حذف</button></div>';
+      sl.appendChild(d);
+    });
+    var rl=$('revList'); rl.innerHTML='';
+    C.reviews.forEach(function(r,i){
+      var d=document.createElement('div'); d.className='item';
+      d.innerHTML='<div class="row"><div class="f"><textarea>'+esc(r.quote)+'</textarea><input style="margin-top:8px" value="'+esc(r.name)+'" placeholder="الاسم"></div><button class="danger mini" data-del="rev" data-i="'+i+'">حذف</button></div>';
+      rl.appendChild(d);
+    });
+    var th=$('thumbs'); th.innerHTML='';
+    (C.photos||[]).forEach(function(p,i){
+      var d=document.createElement('div'); d.className='thumb';
+      d.innerHTML='<img src="'+p.url+'" alt=""><button data-del="photo" data-i="'+i+'">حذف</button>';
+      th.appendChild(d);
+    });
+  }
+  function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function collect(){
+    C.ar.title=$('f-title').value; C.ar.tagline=$('f-tagline').value; C.ar.heroLead=$('f-heroLead').value;
+    C.ar.servicesLead=$('f-servicesLead').value; C.ar.reviewsLead=$('f-reviewsLead').value; C.ar.footerNote=$('f-footerNote').value;
+    C.ar.address=$('f-address').value;
+    var hrs=[]; [].forEach.call($('hoursList').querySelectorAll('.item'),function(it){
+      var ins=it.querySelectorAll('input'); var a=ins[0].value.trim(), b=ins[1].value.trim();
+      if(a&&b)hrs.push([a,b]);
+    }); C.ar.hours=hrs;
+    C.phones.whatsapp=$('f-whatsapp').value.replace(/[^0-9]/g,'');
+    C.phones.mobileDisplay=$('f-mobileDisplay').value; C.phones.landline=$('f-landline').value;
+    C.rating=$('f-rating').value.trim(); C.reviewCount=parseInt($('f-count').value,10)||0;
+    var svcs=[]; [].forEach.call($('svcList').querySelectorAll('input'),function(i){if(i.value.trim())svcs.push(i.value.trim());}); C.services=svcs;
+    var revs=[]; [].forEach.call($('revList').querySelectorAll('.item'),function(it){
+      var q=it.querySelector('textarea').value.trim(), n=it.querySelector('input').value.trim();
+      if(q&&n)revs.push({quote:q,name:n});
+    }); C.reviews=revs;
+    return {ar:C.ar, reviews:C.reviews, services:C.services, photos:C.photos, phones:C.phones, rating:C.rating, reviewCount:C.reviewCount};
+  }
+  function showCodes(list){
+    var box=$('codeList'); box.innerHTML='';
+    (list||[]).forEach(function(c){ var d=document.createElement('div'); d.textContent=c; box.appendChild(d); });
+    ['login','setup','app'].forEach(function(id){show(id,false);});
+    show('bar',false); show('codes',true);
+  }
+  function boot(state){
+    show('codes',false);
+    if(state.authed){ show('login',false); show('setup',false); show('app',true); show('bar',true); S=state; render(); }
+    else if(!state.passExists){ show('login',false); show('app',false); show('bar',false); show('setup',true); }
+    else { show('setup',false); show('app',false); show('bar',false); show('login',true); }
+  }
+  function loadState(){ return api('state').then(function(s){ S=s; if(!S.content)S.content=null; return fetch('/admin/defaults.json').then(function(r){return r.json();}).then(function(d){D=d; return s;}); }); }
+
+  $('loginBtn').onclick=function(){
+    api('login',{method:'POST',body:{passcode:$('p1').value}}).then(function(r){
+      if(r.ok){ loadState().then(boot); } else if(r.error==='locked'){ $('loginMsg').textContent='محاولات كثيرة. حاول بعد '+r.mins+' دقيقة.'; }
+      else { $('loginMsg').textContent='الرمز غير صحيح.'; }
+    });
+  };
+  $('forgot').onclick=function(e){e.preventDefault(); show('resetBox',true);};
+  $('resetBtn').onclick=function(){
+    if($('rpass').value!==$('rpass2').value){$('resetMsg').textContent='الرمزان غير متطابقين.';return;}
+    api('reset',{method:'POST',body:{code:$('rcode').value.trim(),passcode:$('rpass').value}}).then(function(r){
+      if(r.ok && r.recovery){ showCodes(r.recovery); } else if(r.ok){ loadState().then(boot); } else $('resetMsg').textContent = r.error==='bad_code'?'رمز الاستعادة غير صحيح.':(r.error==='used_code'?'رمز الاستعادة مستخدم.':'تعذر التعيين، جرّب رمزاً أطول.');
+    });
+  };
+  $('setupBtn').onclick=function(){
+    if($('s1').value!==$('s2').value){$('setupMsg').textContent='الرمزان غير متطابقين.';return;}
+    var tok=new URLSearchParams(location.search).get('k')||'';
+    api('setup',{method:'POST',body:{token:tok,passcode:$('s1').value}}).then(function(r){
+      if(r.ok && r.recovery){ showCodes(r.recovery); } else if(r.ok){ loadState().then(boot); } else $('setupMsg').textContent = r.error==='bad_token'?'الرابط غير صالح أو مستخدم. اطلب رابطاً جديداً.':(r.error==='already_set'?'تم تعيين الرمز مسبقاً.':'تعذر الحفظ، جرّب رمزاً أطول.');
+    });
+  };
+  $('saveBtn').onclick=function(){
+    $('status').textContent='جارٍ الحفظ...';
+    api('save',{method:'POST',body:{content:collect()}}).then(function(r){
+      if(r.ok){ $('status').textContent='تم الحفظ ✓ سيظهر على الموقع خلال ثوانٍ'; S.version=r.version; }
+      else $('status').textContent='تعذر الحفظ ('+(r.error||'')+')';
+    });
+  };
+  $('undoBtn').onclick=function(){
+    var prev=(S.versions||[])[1];
+    if(!prev){ $('status').textContent='لا يوجد إصدار سابق'; return; }
+    api('undo',{method:'POST',body:{version:prev.n}}).then(function(r){
+      if(r.ok){ $('status').textContent='تم التراجع'; loadState().then(function(s){S=s;render();}); }
+      else $('status').textContent='تعذر التراجع';
+    });
+  };
+  $('codesDone').onclick=function(){ loadState().then(boot); };
+  $('pickBtn').onclick=function(){ $('file').click(); };
+  $('outBtn').onclick=function(){ api('logout',{method:'POST'}).then(function(){location.reload();}); };
+  $('tabs').onclick=function(e){
+    var b=e.target.closest('button[data-tab]'); if(!b)return;
+    [].forEach.call(this.children,function(x){x.classList.toggle('on',x===b);});
+    ['text','contact','services','reviews','photos'].forEach(function(t){ show('pane-'+t, t===b.dataset.tab); });
+  };
+  $('addSvc').onclick=function(){ C.services.push(''); collect(); var cur=collect(); C.services=cur.services.concat(['']); render(); };
+  $('addHour').onclick=function(){ collect(); C.hours=(C.hours||[]).concat([['','']]); render(); };
+  $('addRev').onclick=function(){ C.reviews.push({quote:'',name:''}); render(); };
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('button[data-del]'); if(!b)return;
+    var i=parseInt(b.dataset.i,10), t=b.dataset.del;
+    collect();
+    if(t==='svc')C.services.splice(i,1);
+    if(t==='hour')C.hours.splice(i,1);
+    if(t==='rev')C.reviews.splice(i,1);
+    if(t==='photo')C.photos.splice(i,1);
+    render();
+  });
+  $('file').onchange=function(){
+    var files=[].slice.call(this.files||[]);
+    if(files.length) $('pickInfo').textContent='جارٍ رفع '+files.length+' صورة...';
+    var done=0;
+    files.forEach(function(f){
+      if(f.size>6*1024*1024){$('upMsg').textContent='إحدى الصور أكبر من 6 ميجابايت.';return;}
+      var rd=new FileReader();
+      rd.onload=function(){
+        api('upload',{method:'POST',body:{data:rd.result}}).then(function(r){
+          if(r.ok){ collect(); C.photos.push({url:r.url,caption:''}); render(); $('upMsg').textContent='تم رفع الصورة. اضغط حفظ لتظهر على الموقع.'; }
+          else $('upMsg').textContent='تعذر رفع الصورة.';
+        });
+      };
+      rd.readAsDataURL(f);
+    });
+  };
+  loadState().then(boot).catch(function(){ show('login',true); });
+})();
+</script>
+</body>
+</html>
