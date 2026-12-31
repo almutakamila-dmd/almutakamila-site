@@ -326,6 +326,7 @@ const handlerModern = async (req, context) => {
       return jsonResponse(200, {
         store: storeName, deployId, published, deployContext, host: url.hostname,
         hasBlobsCtx: !!process.env.NETLIFY_BLOBS_CONTEXT,
+        storeRepo: GH_REPO, storeBranch: GH_BRANCH, hasStoreToken: !!GH_TOKEN, hasSessionSecret: !!process.env.SESSION_SECRET,
         node: process.version
       });
     }
