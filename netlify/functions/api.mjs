@@ -51,6 +51,7 @@ function deployInfo(context, host) {
 const GH_TOKEN = process.env.GITHUB_STORE_TOKEN || "";
 const GH_REPO = process.env.GITHUB_STORE_REPO || "almutakamila-dmd/almutakamila-site";
 const GH_API = process.env.GITHUB_API_BASE || "https://api.github.com";
+const GH_BRANCH = process.env.GITHUB_STORE_BRANCH || "content";
 const ghCache = new Map();
 
 async function ghFetch(path, opts) {
@@ -70,7 +71,7 @@ async function ghFetch(path, opts) {
 async function ghLoad(name) {
   const cached = ghCache.get(name);
   if (cached) return cached;
-  const path = `/repos/${GH_REPO}/contents/store-${name}.json`;
+  const path = `/repos/${GH_REPO}/contents/store-${name}.json?ref=${GH_BRANCH}`;
   const r = await ghFetch(path);
   let doc = {}, sha = null;
   if (r.status === 200) {
@@ -90,6 +91,7 @@ async function ghSave(entry, message) {
   const body = {
     message,
     content: Buffer.from(JSON.stringify(entry.doc)).toString("base64"),
+    branch: GH_BRANCH,
     ...(entry.sha ? { sha: entry.sha } : {})
   };
   const r = await ghFetch(path, { method: "PUT", body: JSON.stringify(body) });
