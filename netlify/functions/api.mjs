@@ -181,14 +181,31 @@ function readCookie(req, name) {
   }
   return "";
 }
-async function getSecret(st) {
-  let s = await st.get("secret");
-  if (!s) { s = crypto.randomBytes(32).toString("hex"); await st.set("secret", s); }
-  return s;
+/* Session signing key. It is never written to the store, because the store lives in a
+   public repo. It is derived from a secret that only exists in the function environment,
+   so anyone reading the repo cannot mint a session cookie. Rotating that environment
+   secret rotates every session. */
+function sessionKey() {
+  const src = process.env.SESSION_SECRET || process.env.GITHUB_STORE_TOKEN || "";
+  if (!src || src.length < 16) throw new Error("session key unavailable");
+  return crypto.createHash("sha256").update("panel-session-v1|" + src).digest("hex");
+}
+async function getSecret() { return sessionKey(); }
+/* One-time cleanup: drop the old public signing key from the store and make sure the
+   session epoch is non-zero so every cookie minted before the rotation is rejected. */
+let cleaned = false;
+async function cleanupStore(st) {
+  if (cleaned) return;
+  try {
+    if (await st.get("secret")) await st.delete("secret");
+    const e = await st.get("epoch");
+    if (e === null || e === undefined || e === "") await st.set("epoch", "1");
+    cleaned = true;
+  } catch (err) { /* leave the flag unset so it retries on the next request */ }
 }
 function sign(payload, secret) { return crypto.createHmac("sha256", secret).update(payload).digest("hex"); }
 async function makeCookie(st, epoch) {
-  const secret = await getSecret(st);
+  const secret = await getSecret();
   const payload = Buffer.from(JSON.stringify({ e: epoch, exp: Date.now() + 30 * 864e5 })).toString("base64url");
   return `adm=${payload}.${sign(payload, secret)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${30 * 86400}`;
 }
@@ -197,7 +214,7 @@ async function isAuthed(st, req) {
   if (!raw) return false;
   const [payload, sig] = raw.split(".");
   if (!payload || !sig) return false;
-  const secret = await getSecret(st);
+  const secret = await getSecret();
   const expect = sign(payload, secret);
   const a = Buffer.from(sig), b = Buffer.from(expect);
   if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return false;
@@ -301,7 +318,8 @@ const handlerModern = async (req, context) => {
   }
 
   try {
-    await getSecret(st);
+    await getSecret();
+    await cleanupStore(st);
 
     if (sub === "env" && method === "GET") {
       return jsonResponse(200, {
