@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=6f5a7e2d-2c3e-4cca-8256-98bd3fb33edd
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=6f5a7e2d-2c3e-4cca-8256-98bd3fb33edd
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=6f5a7e2d-2c3e-4cca-8256-98bd3fb33edd
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تصاميم المتكاملة للديكور | ديكورات داخلية فاخرة - سبت العلاية</title>
+<meta name="description" content="تصاميم المتكاملة للديكور - نمنحك قصراً. جدران تلفزيون، تكسيات ومضلفات، أسقف جبس بإضاءة مخفية، مداخل ومرايا، باركيه وبديل رخام. سبت العلاية، الشارع العام، جوار بنك الرياض. واتساب 059 806 6698">
+<meta property="og:title" content="تصاميم المتكاملة للديكور | نمنحك قصراً">
+<meta property="og:description" content="ديكورات داخلية فاخرة بتنفيذ متقن - جدران تلفزيون، تكسيات، أسقف، مداخل، باركيه. سبت العلاية، الشارع العام، جوار بنك الرياض.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="/og.jpg">
+<meta name="theme-color" content="#12100d">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/main.prod.css">
+
+<style id="latest-section-css">
+#latest{padding:88px 20px 0;background:#0d0b09}
+#latest .lat-wrap{max-width:1180px;margin:0 auto}
+#latest .lat-eyebrow{color:#d9b96a;font-size:14px;font-weight:600;letter-spacing:.5px;text-align:center;margin:0 0 10px}
+#latest h2{font-family:'Noto Naskh Arabic',serif;font-weight:700;color:#f3ead6;font-size:clamp(28px,3.6vw,42px);text-align:center;margin:0 0 12px}
+#latest .lat-sub{text-align:center;color:#cfc4ad;font-size:clamp(14px,1.5vw,18px);margin:0 0 40px}
+#latest .lat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+#latest .lat-card{margin:0;background:#171310;border:1px solid rgba(217,185,106,.22);border-radius:16px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.45);transition:transform .25s ease,border-color .25s ease}
+#latest .lat-card:hover{transform:translateY(-4px);border-color:rgba(217,185,106,.55)}
+#latest video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;background:#000}
+#latest figcaption{padding:14px 16px;text-align:center;color:#efe6d2;font-size:15px;font-weight:500}
+@media (max-width:900px){#latest .lat-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){#latest .lat-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="/content-boot.js"></script>
+<script type="module" src="/main.prod.js"></script>
+
+<script>
+(function(){
+  function ready(){ var r=document.getElementById('root'); return r && r.children.length; }
+  function findSection(){
+    var hs = document.querySelectorAll('#root h1,#root h2,#root h3');
+    for (var i=0;i<hs.length;i++){
+      var t = hs[i].textContent;
+      if (t.indexOf('من أعمالنا')>-1 || t.indexOf('معرض الأعمال')>-1) return hs[i].closest('section');
+    }
+    return null;
+  }
+  function run(){
+    var vids = document.querySelector('#root section#videos');
+    var gal = findSection();
+    if(vids && gal && gal.parentElement){
+      gal.parentElement.insertBefore(vids, gal);   // move videos above the photo gallery
+    }
+    // latest block: render above the videos section
+    if(!document.getElementById('latest') && vids && vids.parentElement){
+      fetch('/social/latest.json').then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(data){
+        if(document.getElementById('latest')) return;
+        var sec = document.createElement('section');
+        sec.id = 'latest'; sec.dir = 'rtl';
+        var cards = (data.videos||[]).map(function(v){
+          return '<figure class="lat-card"><video controls preload="none" playsinline muted poster="'+v.poster+'" src="'+v.src+'"></video><figcaption>'+v.title+'</figcaption></figure>';
+        }).join('');
+        sec.innerHTML = '<div class="lat-wrap"><p class="lat-eyebrow">جديدنا</p><h2>أحدث المقاطع</h2><p class="lat-sub">آخر مقاطعنا اليومية من أعمالنا - تتحدث باستمرار</p><div class="lat-grid">'+cards+'</div></div>';
+        vids.parentElement.insertBefore(sec, vids);
+      }).catch(function(){});
+    }
+    return !!vids;
+  }
+  var tries=0;
+  var iv=setInterval(function(){ tries++; if((ready()&&run())||tries>80) clearInterval(iv); },250);
+})();
+</script>
+</body>
+</html>
+<script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="6f5a7e2d-2c3e-4cca-8256-98bd3fb33edd" data-app-host="app.netlify.com" data-account-tier="free"></script>
+<script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="6f5a7e2d-2c3e-4cca-8256-98bd3fb33edd" data-app-host="app.netlify.com" data-account-tier="free"></script>
+<script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="6f5a7e2d-2c3e-4cca-8256-98bd3fb33edd" data-app-host="app.netlify.com" data-account-tier="free"></script>
+<script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="6f5a7e2d-2c3e-4cca-8256-98bd3fb33edd" data-app-host="app.netlify.com" data-account-tier="free"></script>
+<script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="6f5a7e2d-2c3e-4cca-8256-98bd3fb33edd" data-app-host="app.netlify.com" data-account-tier="free"></script>
