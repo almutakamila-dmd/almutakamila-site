@@ -41,12 +41,115 @@ function deployInfo(context, host) {
   const isProduction = published || PROD_HOSTS.test(String(host || ""));
   return { id, published, context: ctxName, isProduction };
 }
+/* --------- GitHub-repo storage backend (used when Blobs is unavailable) ---------
+   Netlify Blobs is not provisioned for this site, so the panel can instead keep
+   its state in the site's own GitHub repository: one JSON document per store
+   name, written through the Contents API with a token limited to that repo.
+   Every write is a commit, so the panel's history is visible and reversible.
+   Enabled only when GITHUB_STORE_TOKEN is set; otherwise Blobs is used as before.
+--------------------------------------------------------------------------- */
+const GH_TOKEN = process.env.GITHUB_STORE_TOKEN || "";
+const GH_REPO = process.env.GITHUB_STORE_REPO || "almutakamila-dmd/almutakamila-site";
+const GH_API = process.env.GITHUB_API_BASE || "https://api.github.com";
+const GH_BRANCH = process.env.GITHUB_STORE_BRANCH || "content";
+const ghCache = new Map();
+
+async function ghFetch(path, opts) {
+  const r = await fetch(`${GH_API}${path}`, {
+    ...opts,
+    headers: {
+      Authorization: `Bearer ${GH_TOKEN}`,
+      Accept: "application/vnd.github+json",
+      "User-Agent": "almutakamila-admin",
+      "Content-Type": "application/json",
+      ...(opts && opts.headers ? opts.headers : {})
+    }
+  });
+  return r;
+}
+
+async function ghLoad(name) {
+  const cached = ghCache.get(name);
+  if (cached) return cached;
+  const path = `/repos/${GH_REPO}/contents/store-${name}.json?ref=${GH_BRANCH}`;
+  const r = await ghFetch(path);
+  let doc = {}, sha = null;
+  if (r.status === 200) {
+    const j = await r.json();
+    sha = j.sha;
+    try { doc = JSON.parse(Buffer.from(j.content, "base64").toString("utf8")); } catch { doc = {}; }
+  } else if (r.status !== 404) {
+    throw new Error("store load failed: " + r.status);
+  }
+  const entry = { doc, sha, name };
+  ghCache.set(name, entry);
+  return entry;
+}
+
+async function ghSave(entry, message) {
+  const path = `/repos/${GH_REPO}/contents/store-${entry.name}.json`;
+  const body = {
+    message,
+    content: Buffer.from(JSON.stringify(entry.doc)).toString("base64"),
+    branch: GH_BRANCH,
+    ...(entry.sha ? { sha: entry.sha } : {})
+  };
+  const r = await ghFetch(path, { method: "PUT", body: JSON.stringify(body) });
+  if (r.status === 409 || r.status === 422) {
+    const fresh = await ghFetch(path);
+    if (fresh.status === 200) {
+      const j = await fresh.json();
+      entry.sha = j.sha;
+      const body2 = { ...body, sha: entry.sha };
+      delete body2.branch;
+      const r2 = await ghFetch(path, { method: "PUT", body: JSON.stringify(body2) });
+      if (!r2.ok) throw new Error("store save failed: " + r2.status);
+      const j2 = await r2.json();
+      entry.sha = j2.content && j2.content.sha;
+      return;
+    }
+    throw new Error("store save conflict");
+  }
+  if (!r.ok) throw new Error("store save failed: " + r.status);
+  const j = await r.json();
+  entry.sha = j.content && j.content.sha;
+}
+
+function githubStore(name) {
+  return {
+    async get(k, opts) {
+      const { doc } = await ghLoad(name);
+      const v = doc[k];
+      if (v === undefined || v === null) return null;
+      const type = opts && opts.type;
+      if (v && typeof v === "object" && typeof v.__b64 === "string") {
+        const buf = Buffer.from(v.__b64, "base64");
+        return type === "arrayBuffer" ? buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) : buf.toString("utf8");
+      }
+      return typeof v === "string" ? v : JSON.stringify(v);
+    },
+    async set(k, v) {
+      const entry = await ghLoad(name);
+      if (typeof v === "string") entry.doc[k] = v;
+      else {
+        const buf = Buffer.from(v);
+        entry.doc[k] = { __b64: buf.toString("base64") };
+      }
+      await ghSave(entry, `admin: set ${k}`);
+    },
+    async delete(k) {
+      const entry = await ghLoad(name);
+      if (k in entry.doc) { delete entry.doc[k]; await ghSave(entry, `admin: delete ${k}`); }
+    }
+  };
+}
+
 const _stores = new Map();
 function storeFor(context, host) {
   const info = deployInfo(context, host);
   const name = info.isProduction ? "site" : `draft-${info.id}`;
   if (!_stores.has(name)) {
-    _stores.set(name, LOCAL_DIR ? localStore(name) : getStore({ name, consistency: "strong" }));
+    _stores.set(name, LOCAL_DIR ? localStore(name) : (GH_TOKEN ? githubStore(name) : getStore({ name, consistency: "strong" })));
   }
   return { st: _stores.get(name), name, ...info };
 }
