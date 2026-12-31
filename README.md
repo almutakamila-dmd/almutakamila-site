@@ -1,5 +1,5 @@
 # Almutakamila Decor site
 
-Static site plus one Netlify Function (`netlify/functions/api.mjs`) that powers /admin.
+Static site plus one Netlify Function that powers /admin.
 
-Updated 2026-12-31T20:45:15.480081Z
+2026-12-31T20:48:25.169755Z
